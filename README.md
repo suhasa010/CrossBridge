@@ -7,8 +7,8 @@ Experimental, unofficial HTTP document receiver compatible with the mobile app [
 Version 0.1.0 worked on a Kindle Basic (10th generation) with the iOS app's HTTP upload workflow. Version 0.2.1 is a release candidate with generalized private IPv4 subnet detection and firewall ownership handling; it needs device regression testing. Other devices are not supported or tested yet.
 
 - Native Lua, no Python, SSH or FileSync required during operation.
-- One HTTP listener (8085); no WebSocket or UDP discovery support.
-- Accepts formats registered with KOReader plus ACSM tickets; uploads to `/mnt/us/documents/CrossPoint` (fixed for this release).
+- One HTTP listener (8085), optional mDNS and experimental UDP discovery. No WebSocket server.
+- Accepts formats registered with KOReader plus ACSM tickets; uploads to `/mnt/us/documents/CrossPoint` (configurable through the KOReader menu).
 - Streams uploads to temporary files, rejects duplicate filenames, disables deletion and rename.
 - No authentication or TLS. Anyone on the allowed subnet may list folders or upload books while enabled. Use only on trusted private Wi-Fi. Never forward the port to the internet.
 
@@ -20,7 +20,7 @@ The plugin requires Kindle `wlan0`, `ifconfig`, `iptables` and privileges to man
 
 ## Autostart and file formats
 
-Autostart is off by default. Enable **Start automatically with KOReader** in the CrossBridge menu to start on the next KOReader launch when private Wi-Fi is available. It does not turn Wi-Fi on. Manual stop, suspend and disconnect stop the server; this option does not automatically resume after suspend.
+Autostart is off by default. Enable **Start automatically with KOReader** in the CrossBridge menu to start on the next KOReader launch when private Wi-Fi is available. It does not turn Wi-Fi on. Manual stop, suspend and disconnect stop the server; automatic resume after suspend is controlled by a separate setting.
 
 The receiver checks KOReader's registered document providers instead of a fixed EPUB extension list. ACSM is accepted explicitly, but opening or fulfilling it requires a compatible ACSM plugin and any required authorization. No conversion or DRM processing is performed. The mobile app may reject non-EPUB files before transfer: the inspected CrossPoint Sync source recognizes EPUB and selected XTEINK formats only. The receiver retains firmware compatibility version 0.9.0 to avoid advertising unsupported APIs. Other accepted formats can be sent via HTTP multipart clients, e.g. `curl -F 'file=@book.pdf' 'http://READER_IP:8085/upload?path=/'`.
 
@@ -35,3 +35,30 @@ The HTTP interface was developed for interoperability with the CrossPoint Sync m
 See SECURITY.md and TESTING.md before distributing this release candidate.
 
 ##### NOTE: Made using AI but not AI slop
+
+
+## Version 0.3.0
+
+Version 0.2.1 passed regression testing on Kindle Basic
+10th generation, including successful EPUB, TXT and ACSM
+reception. ACSM transfer from the installed iOS app was
+confirmed by device testing.
+
+New features in v0.3.0:
+
+- Configurable destination folder under /mnt/us/documents.
+- Optional resume after sleep, disabled by default.
+- IPv4 mDNS hostname: crossbridge.local:8085.
+- Experimental UDP discovery on port 8134, disabled by default.
+- Existing autostart and document-format support retained.
+
+The UDP discovery protocol is experimental. The uploaded
+iOS source snapshot supports manual device connection;
+automatic discovery in the installed iOS app was verified through device testing.
+No WebSocket server is implemented.
+
+Use only on trusted private Wi-Fi. The hostname does not
+implement conflict detection. Use the IP address if multiple
+CrossBridge devices share a network.
+
+Version 0.3.0 passed device regression testing on Kindle Basic 10th generation.

@@ -20,3 +20,34 @@ The previous v0.1.0 was tested by the user on a real Kindle. This candidate has 
 - [ ] Disable autostart and restart; verify port stays closed.
 - [ ] Upload PDF and ACSM via HTTP multipart, verify hashes and directory listing.
 - [ ] Verify unsupported extensions remain rejected and EPUB transfers still work.
+
+
+## Version 0.3.0 regression tests
+
+- [ ] Verify EPUB, TXT and ACSM reception.
+- [ ] Verify custom destination and persistence.
+- [ ] Verify destination reset.
+- [ ] Verify mDNS hostname resolution.
+- [ ] Verify experimental UDP discovery.
+- [ ] Verify resume after suspend.
+- [ ] Verify manual stop prevents automatic resume.
+- [ ] Verify Wi-Fi reconnect behavior.
+- [ ] Verify firewall cleanup.
+- [ ] Repeat RAM and idle CPU benchmarks.
+
+
+## v0.3.0 device validation results
+
+Tested on Kindle Basic 10th generation, December 7, 2026.
+
+- [x] iOS connection using crossbridge.local
+- [x] Book transfer using hostname
+- [x] Configurable destination folder
+- [x] Destination persistence after restart
+- [x] Reset destination to default
+- [x] Automatic resume after sleep
+- [x] Manual stop prevents automatic resume
+- [x] Experimental UDP discovery
+- [x] Transfer with SSH and FileSync disabled
+
+All nine tests passed on physical hardware.
