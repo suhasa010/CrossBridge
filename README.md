@@ -1,3 +1,5 @@
+# NOTE: Made using AI but not AI slop
+
 # CrossBridge for KOReader
 
 Experimental, unofficial HTTP EPUB receiver compatible with the mobile app [CrossPoint Sync by Zohaib Rauf](https://github.com/zabirauf/crosspoint-sync). Not affiliated with either CrossPoint project or KOReader. This is **not** the official CrossPoint reading-progress synchronization plugin.
