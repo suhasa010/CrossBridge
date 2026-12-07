@@ -1,5 +1,3 @@
-# NOTE: Made using AI but not AI slop
-
 # CrossBridge for KOReader
 
 Experimental, unofficial HTTP EPUB receiver compatible with the mobile app [CrossPoint Sync by Zohaib Rauf](https://github.com/zabirauf/crosspoint-sync). Not affiliated with either CrossPoint project or KOReader. This is **not** the official CrossPoint reading-progress synchronization plugin.
@@ -29,3 +27,5 @@ On one Kindle Basic 10th generation, five samples per state: average RSS 44,268 
 The HTTP interface was developed for interoperability with the CrossPoint Sync mobile application: `GET /api/status`, `GET /api/files?path=/`, `POST /upload?path=/` (multipart), and `POST /mkdir` (multipart). Thanks to the CrossPoint Sync and KOReader developers. The status fields emulate the protocol rather than real ESP32 telemetry. No upstream application source is bundled. The upstream mobile project is AGPL-3.0-or-later; this project is licensed under AGPL-3.0-or-later.
 
 See SECURITY.md and TESTING.md before distributing this release candidate.
+
+##### NOTE: Made using AI but not AI slop
