@@ -1,14 +1,14 @@
 # CrossBridge for KOReader
 
-Experimental, unofficial HTTP EPUB receiver compatible with the mobile app [CrossPoint Sync by Zohaib Rauf](https://github.com/zabirauf/crosspoint-sync). Not affiliated with either CrossPoint project or KOReader. This is **not** the official CrossPoint reading-progress synchronization plugin.
+Experimental, unofficial HTTP document receiver compatible with the mobile app [CrossPoint Sync by Zohaib Rauf](https://github.com/zabirauf/crosspoint-sync). Not affiliated with either CrossPoint project or KOReader. This is **not** the official CrossPoint reading-progress synchronization plugin.
 
 ## Status
 
-Version 0.1.0 worked on a Kindle Basic (10th generation) with the iOS app's HTTP upload workflow. Version 0.2.0 is a release candidate with generalized private IPv4 subnet detection and firewall ownership handling; it needs device regression testing. Other devices are not supported or tested yet.
+Version 0.1.0 worked on a Kindle Basic (10th generation) with the iOS app's HTTP upload workflow. Version 0.2.1 is a release candidate with generalized private IPv4 subnet detection and firewall ownership handling; it needs device regression testing. Other devices are not supported or tested yet.
 
 - Native Lua, no Python, SSH or FileSync required during operation.
 - One HTTP listener (8085); no WebSocket or UDP discovery support.
-- Uploads EPUBs to `/mnt/us/documents/CrossPoint` (fixed for this release).
+- Accepts formats registered with KOReader plus ACSM tickets; uploads to `/mnt/us/documents/CrossPoint` (fixed for this release).
 - Streams uploads to temporary files, rejects duplicate filenames, disables deletion and rename.
 - No authentication or TLS. Anyone on the allowed subnet may list folders or upload books while enabled. Use only on trusted private Wi-Fi. Never forward the port to the internet.
 
@@ -18,9 +18,15 @@ Extract `crosspointbridge.koplugin` into KOReader's `plugins` directory, e.g. `/
 
 The plugin requires Kindle `wlan0`, `ifconfig`, `iptables` and privileges to manage firewall rules, plus KOReader's bundled LuaSocket and LuaFileSystem. Do not disable the device firewall. If startup fails, do not broaden the firewall rules to make it work.
 
+## Autostart and file formats
+
+Autostart is off by default. Enable **Start automatically with KOReader** in the CrossBridge menu to start on the next KOReader launch when private Wi-Fi is available. It does not turn Wi-Fi on. Manual stop, suspend and disconnect stop the server; this option does not automatically resume after suspend.
+
+The receiver checks KOReader's registered document providers instead of a fixed EPUB extension list. ACSM is accepted explicitly, but opening or fulfilling it requires a compatible ACSM plugin and any required authorization. No conversion or DRM processing is performed. The mobile app may reject non-EPUB files before transfer: the inspected CrossPoint Sync source recognizes EPUB and selected XTEINK formats only. The receiver retains firmware compatibility version 0.9.0 to avoid advertising unsupported APIs. Other accepted formats can be sent via HTTP multipart clients, e.g. `curl -F 'file=@book.pdf' 'http://READER_IP:8085/upload?path=/'`.
+
 ## Measured footprint (v0.1.0)
 
-On one Kindle Basic 10th generation, five samples per state: average RSS 44,268 KiB stopped and 44,604 KiB running (+336 KiB); PSS +326 KiB; threads unchanged at three. Source size 13,997 bytes, allocated storage 40 KiB. This measures activation overhead of the installed plugin, not total installation cost or upload peak. CPU, battery and repeated start/stop behavior have not been benchmarked. Version 0.2.0 has not been benchmarked.
+On one Kindle Basic 10th generation, five samples per state: average RSS 44,268 KiB stopped and 44,604 KiB running (+336 KiB); PSS +326 KiB; threads unchanged at three. Source size 13,997 bytes, allocated storage 40 KiB. This measures activation overhead of the installed plugin, not total installation cost or upload peak. CPU, battery and repeated start/stop behavior have not been benchmarked. Version 0.2.1 has not been benchmarked.
 
 ## Protocol and attribution
 

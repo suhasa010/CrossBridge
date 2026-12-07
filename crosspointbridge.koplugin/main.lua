@@ -7,6 +7,7 @@ local dir=debug.getinfo(1,'S').source:match('@(.+)/[^/]+$') or '.'
 local Bridge=WidgetContainer:extend{name='crosspointbridge',is_doc_only=false}
 local ROOT='/mnt/us/documents/CrossPoint'
 local PORT=8085
+local AUTOSTART_KEY="crossbridge_autostart"
 local function notify(s) UIManager:show(InfoMessage:new{text=s}) end
 local function command(s) local a=os.execute(s); return a==0 or a==true end
 -- Kindle Wi-Fi only for this experimental release. Fail closed on unknown networks.
@@ -43,8 +44,27 @@ local function ipaddress()
     if prefix<16 or prefix>30 then return end
     return ip,table.concat(net,'.')..'/'..prefix
 end
-function Bridge:init() self.ui.menu:registerToMainMenu(self) end
+function Bridge:cancelAutostart()
+    if self.auto_task then UIManager:unschedule(self.auto_task); self.auto_task=nil end
+    self.auto_pending=false
+end
+function Bridge:tryAutostart()
+    if not self.auto_pending or not G_reader_settings:isTrue(AUTOSTART_KEY) then return end
+    if not ipaddress() then return end -- Wait for Wi-Fi, without enabling it ourselves.
+    self:cancelAutostart()
+    self:start(true)
+end
+function Bridge:init()
+    self.ui.menu:registerToMainMenu(self)
+    if G_reader_settings:isTrue(AUTOSTART_KEY) then
+        self.auto_pending=true
+        self.auto_task=function() self.auto_task=nil; self:tryAutostart() end
+        UIManager:scheduleIn(1,self.auto_task)
+    end
+end
+function Bridge:onNetworkConnected() self:tryAutostart() end
 function Bridge:stop()
+    self:cancelAutostart()
     if self.tick then UIManager:unschedule(self.tick); self.tick=nil end
     if self.server then self.server:stop(); self.server=nil end
     if self.rule then
@@ -52,7 +72,8 @@ function Bridge:stop()
         self.rule=nil
     end
 end
-function Bridge:start()
+function Bridge:start(quiet)
+    self:cancelAutostart()
     if self.server then return end
     local ip,subnet=ipaddress(); if not ip then notify('Connect to a trusted private Wi-Fi network first.'); return end
     local ok,err=pcall(function()
@@ -72,11 +93,18 @@ function Bridge:start()
         UIManager:scheduleIn(0.05,self.tick)
     end)
     if not ok then self:stop(); notify('CrossBridge failed: '..tostring(err)); return end
-    notify('CrossBridge running\n'..ip..':'..PORT..'\nBooks: '..ROOT..'\nTrusted home Wi-Fi only.')
+    if not quiet then notify('CrossBridge running\n'..ip..':'..PORT..'\nBooks: '..ROOT..'\nTrusted home Wi-Fi only.') end
 end
 function Bridge:addToMainMenu(items)
     items.crosspointbridge={text='CrossBridge',sorting_hint='network',sub_item_table={
         {text_func=function() return self.server and 'Stop server' or 'Start server' end,callback=function() if self.server then self:stop(); notify('CrossBridge stopped') else self:start() end end},
+        {text='Start automatically with KOReader',checked_func=function() return G_reader_settings:isTrue(AUTOSTART_KEY) end,
+            callback=function()
+                local enabled=not G_reader_settings:isTrue(AUTOSTART_KEY)
+                G_reader_settings:saveSetting(AUTOSTART_KEY,enabled)
+                G_reader_settings:flush()
+                if not enabled then self:cancelAutostart() end
+            end},
         {text='Server information',callback=function() notify(self.server and ('Running: '..self.server.ip..':'..PORT..'\n'..ROOT) or 'Server stopped') end},
     }}
 end

@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: AGPL-3.0-or-later
 local socket = require('socket')
+local DocumentRegistry = require('document/documentregistry')
 local ok,lfs = pcall(require,'lfs')
 if not ok then lfs = require('libs/libkoreader-lfs') end
 local S = {}
@@ -9,6 +10,16 @@ local MAX_LIST = 4096
 local function check(v,msg) if not v then error(msg or 'Operation failed',0) end return v end
 local function valid(n)
     return type(n)=='string' and #n>0 and #n<=240 and n:sub(1,1)~='.' and not n:lower():match('%.sdr$') and not n:find('[%z\1-\31/\\:<>"|?*]') and not n:match('[ .]$')
+end
+-- Use the registered document providers, including compound extensions.
+-- ACSM is a fulfillment ticket handled by the separate ACSM plugin.
+local function supported(n)
+    local lower=n:lower()
+    if lower:match('%.acsm$') then return true end
+    if DocumentRegistry.getProviders then
+        return DocumentRegistry:getProviders(lower) ~= nil
+    end
+    return DocumentRegistry:hasProvider(lower) == true
 end
 local function mode(p) return lfs.symlinkattributes(p,'mode') end
 local function folder(root,path)
@@ -81,7 +92,7 @@ function S:list(path)
     for n in lfs.dir(dir) do
         if valid(n) then
             local a=lfs.symlinkattributes(dir..'/'..n)
-            if a and (a.mode=='directory' or (a.mode=='file' and n:lower():match('%.epub$'))) then
+            if a and (a.mode=='directory' or (a.mode=='file' and supported(n))) then
                 check(#entries<MAX_LIST,'Directory listing too large')
                 entries[#entries+1]='{"name":'..quote(n)..',"size":'..(a.mode=='directory' and 0 or a.size)..',"isDirectory":'..tostring(a.mode=='directory')..'}'
             end
@@ -141,7 +152,7 @@ function S:body(c)
         if not e then check(#c.buf<32768 and #c.buf<c.remaining,'Invalid multipart headers'); return end
         local first='--'..c.boundary..'\r\n'; check(c.buf:sub(1,#first)==first,'Invalid multipart opening')
         local _,n=part(headers(c.buf:sub(#first+1,e-1)))
-        check(valid(n) and n:lower():match('%.epub$'),'Expected one EPUB file')
+        check(valid(n) and supported(n),'Unsupported document format')
         if exists(c.dir,n) then reply(c,409,'File already exists'); return end
         c.target=c.dir..'/'..n; self.seq=self.seq+1
         local tmp=c.dir..'/.crosspoint-'..os.time()..'-'..self.seq..'.part'
@@ -156,7 +167,7 @@ function S:body(c)
             if c.buf:sub(-#tail-2)==tail..'\r\n' then data=c.buf:sub(1,-#tail-3)
             elseif c.buf:sub(-#tail)==tail then data=c.buf:sub(1,-#tail-1) end
             check(data and not data:find(c.marker,1,true),'Invalid final multipart boundary')
-            self:write(c,data); check(c.written>0,'Empty EPUB')
+            self:write(c,data); check(c.written>0,'Empty file')
             check(c.file:close(),'Disk close failed'); c.file=nil
             if exists(c.dir,c.target:match('[^/]+$')) then reply(c,409,'File already exists'); return end
             check(os.rename(c.tmp,c.target),'Cannot save file'); c.tmp=nil

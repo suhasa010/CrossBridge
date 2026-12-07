@@ -11,3 +11,12 @@
 - [ ] Confirm license choice and attribution before publication.
 
 The previous v0.1.0 was tested by the user on a real Kindle. This candidate has not been run on that device.
+
+## v0.2.1 additions
+
+- [ ] Fresh install: autostart is unchecked and port closed.
+- [ ] Enable autostart, restart with Wi-Fi connected; verify port opens.
+- [ ] Restart offline, connect Wi-Fi; verify startup without enabling Wi-Fi automatically.
+- [ ] Disable autostart and restart; verify port stays closed.
+- [ ] Upload PDF and ACSM via HTTP multipart, verify hashes and directory listing.
+- [ ] Verify unsupported extensions remain rejected and EPUB transfers still work.
