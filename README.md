@@ -1,0 +1,29 @@
+# CrossBridge for KOReader
+
+Experimental, unofficial HTTP EPUB receiver compatible with the mobile app [CrossPoint Sync by Zohaib Rauf](https://github.com/zabirauf/crosspoint-sync). Not affiliated with either CrossPoint project or KOReader. This is **not** the official CrossPoint reading-progress synchronization plugin.
+
+## Status
+
+Version 0.1.0 worked on a Kindle Basic (10th generation) with the iOS app's HTTP upload workflow. Version 0.2.0 is a release candidate with generalized private IPv4 subnet detection and firewall ownership handling; it needs device regression testing. Other devices are not supported or tested yet.
+
+- Native Lua, no Python, SSH or FileSync required during operation.
+- One HTTP listener (8085); no WebSocket or UDP discovery support.
+- Uploads EPUBs to `/mnt/us/documents/CrossPoint` (fixed for this release).
+- Streams uploads to temporary files, rejects duplicate filenames, disables deletion and rename.
+- No authentication or TLS. Anyone on the allowed subnet may list folders or upload books while enabled. Use only on trusted private Wi-Fi. Never forward the port to the internet.
+
+## Installation
+
+Extract `crosspointbridge.koplugin` into KOReader's `plugins` directory, e.g. `/mnt/us/koreader/plugins/` on Kindle. Restart KOReader. Enable Wi-Fi and choose **CrossBridge > Start server** from the network menu. Enter the displayed IP and port in CrossPoint Sync (manual device connection). Select a book and use Send to CrossPoint. Disable the server when finished. It stops on suspend/exit; start again after waking if needed.
+
+The plugin requires Kindle `wlan0`, `ifconfig`, `iptables` and privileges to manage firewall rules, plus KOReader's bundled LuaSocket and LuaFileSystem. Do not disable the device firewall. If startup fails, do not broaden the firewall rules to make it work.
+
+## Measured footprint (v0.1.0)
+
+On one Kindle Basic 10th generation, five samples per state: average RSS 44,268 KiB stopped and 44,604 KiB running (+336 KiB); PSS +326 KiB; threads unchanged at three. Source size 13,997 bytes, allocated storage 40 KiB. This measures activation overhead of the installed plugin, not total installation cost or upload peak. CPU, battery and repeated start/stop behavior have not been benchmarked. Version 0.2.0 has not been benchmarked.
+
+## Protocol and attribution
+
+The HTTP interface was developed for interoperability with the CrossPoint Sync mobile application: `GET /api/status`, `GET /api/files?path=/`, `POST /upload?path=/` (multipart), and `POST /mkdir` (multipart). Thanks to the CrossPoint Sync and KOReader developers. The status fields emulate the protocol rather than real ESP32 telemetry. No upstream application source is bundled. The upstream mobile project is AGPL-3.0-or-later; this project is licensed under AGPL-3.0-or-later.
+
+See SECURITY.md and TESTING.md before distributing this release candidate.
