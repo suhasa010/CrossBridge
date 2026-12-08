@@ -172,7 +172,7 @@ function Bridge:chooseFolder()
         end})
 end
 function Bridge:addToMainMenu(items)
-    items.crosspointbridge={text='CrossBridge',sorting_hint='network',sub_item_table={
+    items.crosspointbridge={text='CrossBridge',sorting_hint='network',checked_func=function() return self.server~=nil end,sub_item_table={
         {text_func=function() return self.server and 'Stop server' or 'Start server' end,callback=function() if self.server then self:stop(); notify('CrossBridge stopped') else self:start() end end},
         {text='Start automatically with KOReader',checked_func=function() return G_reader_settings:isTrue(AUTOSTART_KEY) end,
             callback=function()
@@ -210,5 +210,7 @@ function Bridge:onNetworkDisconnected()
     if intent and not self.suspended then self:armResume() end
 end
 function Bridge:onExit() self:stop() end
+-- KOReader replaces the plugin instance when switching between the reader and file browser.
+function Bridge:onCloseWidget() self:stop() end
 function Bridge:stopPlugin() self:stop(); return true end
 return Bridge
